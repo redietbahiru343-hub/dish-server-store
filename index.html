@@ -1,1 +1,166 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dish Server Store - Rediet</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body {
+font-family: sans-serif;
+margin: 14px;
+background: #f2f5f9;
+color: #111;
+}
+.card {
+background: white;
+padding: 16px;
+border-radius: 14px;
+box-shadow: 0 2px 8px #0001;
+}
+h2 { margin-top: 0; }
+label {
+display: block;
+font-size: 14px;
+font-weight: bold;
+margin-top: 14px;
+}
+input, select, textarea, button {
+width: 100%;
+padding: 12px;
+margin-top: 7px;
+border-radius: 9px;
+border: 1px solid #cbd5e1;
+box-sizing: border-box;
+font-size: 14px;
+}
+.pay-box {
+background: #eef6ff;
+padding: 12px;
+border-radius: 10px;
+margin-top: 14px;
+line-height: 1.8;
+}
+.warn-box {
+background: #fff7ed;
+color: #9a3412;
+padding: 12px;
+border-radius: 10px;
+margin-top: 12px;
+font-size: 13px;
+}
+.total {
+display: flex;
+justify-content: space-between;
+padding: 13px;
+margin-top: 14px;
+background: #f1f5f9;
+border-radius: 9px;
+font-weight: bold;
+}
+button {
+background: #0284c7;
+color: white;
+border: none;
+font-weight: bold;
+margin-top: 18px;
+}
+</style>
+</head>
+<body>
+<div class="card">
 
+<h2>ቀዩ ቻናል & Server Renewal</h2>
+<p>አስተናጋጅ፦ <b>ረድኤት ባህሩ</b></p>
+
+<label>የሪሲቨር Serial Number</label>
+<input id="receiver" placeholder="220501... ወይም 231110301126">
+
+<label>ፓኬጅ ምረጥ</label>
+<select id="plan" onchange="updateTotal()">
+<optgroup label="መደበኛ - ቀዩ ቻናል">
+<option value="ቀዩ ቻናል 1 ወር" data-price="400">1 ወር - 400 ብር</option>
+<option value="ቀዩ ቻናል 3 ወር" data-price="900">3 ወር - 900 ብር</option>
+<option value="ቀዩ ቻናል 6 ወር" data-price="1700">6 ወር - 1,700 ብር</option>
+<option value="ቀዩ ቻናል 12 ወር" data-price="3150">12 ወር - 3,150 ብር</option>
+</optgroup>
+<optgroup label="Funcam / Network">
+<option value="Funcam 1 ወር" data-price="450">1 ወር - 450 ብር</option>
+<option value="Funcam 3 ወር" data-price="1200">3 ወር - 1,200 ብር</option>
+<option value="Funcam 6 ወር" data-price="2200">6 ወር - 2,200 ብር</option>
+<option value="Funcam 12 ወር" data-price="3700">12 ወር - 3,700 ብር</option>
+</optgroup>
+</select>
+
+<div class="warn-box">
+ማሳሰቢያ፦ Ethioshar ወደ Funcam/Gshare ለሚቀየሩ እና 220501 ብለው ለሚጀምሩ ሪሲቨሮች ዋጋውን አረጋግጡ።
+</div>
+
+<div class="pay-box">
+<b>የመክፈያ አካውንቶች</b><br>
+ስም፦ ረድኤት ባህሩ<br>
+Telebirr: <b>0946966328</b><br>
+CBE: <b>1000094111599</b>
+</div>
+
+<div class="total">
+<span>የሚከፈል ዋጋ፦</span>
+<span id="priceText">400 ብር</span>
+</div>
+
+<label>የክፍያ ዘዴ</label>
+<select id="method">
+<option value="Telebirr">Telebirr</option>
+<option value="CBE">CBE</option>
+</select>
+
+<label>Transaction ID ወይም SMS</label>
+<textarea id="tx" rows="3" placeholder="የክፍያ Transaction ID አስገባ"></textarea>
+
+<button onclick="submitOrder()">ትዕዛዝ ላክ / Submit Order</button>
+
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function updateTotal() {
+const sel = document.getElementById("plan");
+const price = sel.options[sel.selectedIndex].dataset.price;
+document.getElementById("priceText").textContent =
+Number(price).toLocaleString() + " ብር";
+}
+
+function submitOrder() {
+const receiver = document.getElementById("receiver").value.trim();
+const sel = document.getElementById("plan");
+const plan = sel.value;
+const price = Number(sel.options[sel.selectedIndex].dataset.price);
+const method = document.getElementById("method").value;
+const tx = document.getElementById("tx").value.trim();
+
+if (!receiver || !tx) {
+tg.showAlert("የሪሲቨር ቁጥር እና Transaction ID አስገባ።");
+return;
+}
+
+const payload = {
+owner: "ረድኤት ባህሩ",
+receiver: receiver,
+plan: plan,
+price_etb: price,
+method: method,
+tx: tx
+};
+
+if (tg.initData) {
+tg.sendData(JSON.stringify(payload));
+} else {
+tg.showAlert("እባክህ በTelegram Bot ውስጥ ክፈተው።");
+}
+}
+</script>
+</body>
+</html>
